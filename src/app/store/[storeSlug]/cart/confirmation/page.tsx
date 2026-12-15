@@ -55,6 +55,7 @@ const ConfirmationPage = async ({ searchParams }: ConfirmationPageProps) => {
     if (
       !variant ||
       variant.product.storeId !== store.id ||
+      variant.product.isHidden ||
       !address ||
       address.userId !== session.user.id ||
       !Number.isSafeInteger(Number(quantity)) ||
@@ -71,6 +72,7 @@ const ConfirmationPage = async ({ searchParams }: ConfirmationPageProps) => {
         quantity: Number(quantity),
         priceInCents: variant.priceInCents,
         imageUrl: variant.imageUrl,
+        isUnavailable: false,
       },
     ];
     subtotalInCents = variant.priceInCents * Number(quantity);
@@ -104,9 +106,13 @@ const ConfirmationPage = async ({ searchParams }: ConfirmationPageProps) => {
       quantity: item.quantity,
       priceInCents: item.productVariant.priceInCents,
       imageUrl: item.productVariant.imageUrl,
+      isUnavailable: item.productVariant.product.isHidden,
     }));
     subtotalInCents = cart.items.reduce(
-      (acc, item) => acc + item.productVariant.priceInCents * item.quantity,
+      (acc, item) =>
+        item.productVariant.product.isHidden
+          ? acc
+          : acc + item.productVariant.priceInCents * item.quantity,
       0,
     );
     shippingAddress = cart.shippingAddress;
@@ -114,6 +120,8 @@ const ConfirmationPage = async ({ searchParams }: ConfirmationPageProps) => {
 
   // Caso o atributo não esteja definido por fallback, assume true
   const enableOnlinePayments = store?.enableOnlinePayments ?? true;
+
+  const hasUnavailableItems = products.some((p) => p.isUnavailable);
 
   const freteInCents = calculateShipping(
     subtotalInCents,
@@ -148,6 +156,7 @@ const ConfirmationPage = async ({ searchParams }: ConfirmationPageProps) => {
                   addressId={addressId}
                   enableOnlinePayments={enableOnlinePayments}
                   checkoutProvider={store.checkoutProvider}
+                  hasUnavailableItems={hasUnavailableItems}
                 />
               </CardContent>
             </Card>

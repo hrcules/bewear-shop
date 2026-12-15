@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Header from "@/components/common/header/index";
 import { ProductGrid } from "@/components/common/product-list";
 import { db } from "@/db";
-import { categoryTable } from "@/db/schema";
+import { categoryTable, productTable } from "@/db/schema";
 import { getTenantStore } from "@/lib/tentat";
 
 interface CategoryPageProps {
@@ -33,6 +33,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     ),
     with: {
       products: {
+        where: eq(productTable.isHidden, false),
         with: {
           variants: true,
           category: true,

@@ -78,6 +78,13 @@ export const finishOrder = authenticatedAction<void, { orderId: string }>(
         );
       }
 
+      // Produto ocultado depois de entrar no carrinho não pode ser comprado
+      if (item.productVariant.product.isHidden) {
+        throw new Error(
+          `O produto "${item.productVariant.product.name}" não está mais disponível. Remova-o da sacola para continuar.`,
+        );
+      }
+
       /**
        * Esta validação é apenas uma verificação antecipada
        * para fornecer uma mensagem melhor ao usuário.

@@ -61,6 +61,10 @@ const IdentificationPage = async ({
       redirect("/");
     }
 
+    if (variant.product.isHidden) {
+      redirect("/");
+    }
+
     products = [
       {
         id: variant.id,
@@ -69,6 +73,7 @@ const IdentificationPage = async ({
         quantity: Number(quantity),
         priceInCents: variant.priceInCents,
         imageUrl: variant.imageUrl,
+        isUnavailable: false,
       },
     ];
     subtotalInCents = variant.priceInCents * Number(quantity);
@@ -101,13 +106,19 @@ const IdentificationPage = async ({
       quantity: item.quantity,
       priceInCents: item.productVariant.priceInCents,
       imageUrl: item.productVariant.imageUrl,
+      isUnavailable: item.productVariant.product.isHidden,
     }));
     subtotalInCents = cart.items.reduce(
-      (acc, item) => acc + item.productVariant.priceInCents * item.quantity,
+      (acc, item) =>
+        item.productVariant.product.isHidden
+          ? acc
+          : acc + item.productVariant.priceInCents * item.quantity,
       0,
     );
     defaultAddressId = cart.shippingAddress?.id || null;
   }
+
+  const hasUnavailableItems = products.some((p) => p.isUnavailable);
 
   const freteInCents = calculateShipping(
     subtotalInCents,
@@ -131,6 +142,7 @@ const IdentificationPage = async ({
               defaultShippingAddressId={defaultAddressId}
               variantId={variantId}
               quantity={quantity ? Number(quantity) : undefined}
+              hasUnavailableItems={hasUnavailableItems}
             />
 
             <CartSummary

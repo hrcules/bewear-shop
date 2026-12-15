@@ -94,9 +94,11 @@ export default async function Home() {
       productVariantTable,
       eq(orderItemTable.productVariantId, productVariantTable.id),
     )
+    .innerJoin(productTable, eq(productVariantTable.productId, productTable.id))
     .where(
       and(
         eq(orderTable.storeId, store.id),
+        eq(productTable.isHidden, false),
         notInArray(orderTable.status, [
           "pending",
           "canceled",
@@ -114,7 +116,10 @@ export default async function Home() {
   const realBestSellers =
     topProductIds.length > 0
       ? await db.query.productTable.findMany({
-          where: inArray(productTable.id, topProductIds),
+          where: and(
+            inArray(productTable.id, topProductIds),
+            eq(productTable.isHidden, false),
+          ),
           with: { variants: true, category: true },
         })
       : [];
@@ -128,7 +133,10 @@ export default async function Home() {
   let extraProducts: typeof realBestSellers = [];
 
   if (missingCount > 0) {
-    const extraConditions = [eq(productTable.storeId, store.id)];
+    const extraConditions = [
+      eq(productTable.storeId, store.id),
+      eq(productTable.isHidden, false),
+    ];
 
     if (topProductIds.length > 0) {
       extraConditions.push(notInArray(productTable.id, topProductIds));
@@ -148,7 +156,10 @@ export default async function Home() {
   // 2. NOVOS PRODUTOS (Lançamentos)
   // ==========================================
   const newlyCreatedProducts = await db.query.productTable.findMany({
-    where: eq(productTable.storeId, store.id),
+    where: and(
+      eq(productTable.storeId, store.id),
+      eq(productTable.isHidden, false),
+    ),
     orderBy: [desc(productTable.createdAt)],
     limit: 12,
     with: { variants: true, category: true },
@@ -158,7 +169,10 @@ export default async function Home() {
   // 3. OFERTAS (Menor preço da loja)
   // ==========================================
   const allStoreProducts = await db.query.productTable.findMany({
-    where: eq(productTable.storeId, store.id),
+    where: and(
+      eq(productTable.storeId, store.id),
+      eq(productTable.isHidden, false),
+    ),
     with: { variants: true, category: true },
   });
 

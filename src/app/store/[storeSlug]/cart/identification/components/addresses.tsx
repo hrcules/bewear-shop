@@ -58,11 +58,13 @@ interface AddressesProps {
   defaultShippingAddressId: string | null;
   variantId?: string;
   quantity?: number;
+  hasUnavailableItems?: boolean;
 }
 
 const Addresses = ({
   shippingAddresses,
   defaultShippingAddressId,
+  hasUnavailableItems = false,
 }: AddressesProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -212,7 +214,10 @@ const Addresses = ({
             <Button
               onClick={handleGoToPayment}
               className="w-full rounded-full"
-              disabled={updateCartShippingAddressMutation.isPending}
+              disabled={
+                updateCartShippingAddressMutation.isPending ||
+                hasUnavailableItems
+              }
             >
               {updateCartShippingAddressMutation.isPending
                 ? "Processando..."

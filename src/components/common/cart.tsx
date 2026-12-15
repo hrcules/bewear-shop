@@ -25,6 +25,9 @@ const Cart = () => {
 
   const isCartEmpty = !cart?.items || cart.items.length === 0;
 
+  const hasUnavailableItems =
+    cart?.items?.some((item) => item.productVariant.product.isHidden) ?? false;
+
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -83,6 +86,7 @@ const Cart = () => {
                         }
                         productVariantSize={item.productVariant.size}
                         quantity={item.quantity}
+                        isUnavailable={item.productVariant.product.isHidden}
                       />
                     ))}
                   </div>
@@ -97,9 +101,20 @@ const Cart = () => {
 
                 <Separator className="mb-5" />
 
-                <Button className="rounded-full" asChild>
-                  <Link href="/cart/identification">Finalizar Compra</Link>
-                </Button>
+                {hasUnavailableItems ? (
+                  <>
+                    <p role="alert" className="text-destructive text-sm">
+                      Remova os itens indisponíveis para finalizar a compra.
+                    </p>
+                    <Button className="rounded-full" disabled>
+                      Finalizar Compra
+                    </Button>
+                  </>
+                ) : (
+                  <Button className="rounded-full" asChild>
+                    <Link href="/cart/identification">Finalizar Compra</Link>
+                  </Button>
+                )}
                 <SheetClose asChild>
                   <Button variant="ghost" className="rounded-full" asChild>
                     <p className="cursor-pointer font-medium underline">

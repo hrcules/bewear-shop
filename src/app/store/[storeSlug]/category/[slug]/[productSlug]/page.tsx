@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { and, eq } from "drizzle-orm";
+import { cache } from "react";
+import { and, eq, inArray } from "drizzle-orm";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
@@ -21,6 +22,33 @@ interface ProductPageProps {
   }>;
 }
 
+// O slug da variação não é único no banco: filtramos por loja e visibilidade
+// na própria query. O cache evita repetir a busca no metadata e na página.
+const getVisibleVariant = cache(async (productSlug: string, storeId: string) =>
+  db.query.productVariantTable.findFirst({
+    where: and(
+      eq(productVariantTable.slug, productSlug),
+      inArray(
+        productVariantTable.productId,
+        db
+          .select({ id: productTable.id })
+          .from(productTable)
+          .where(
+            and(
+              eq(productTable.storeId, storeId),
+              eq(productTable.isHidden, false),
+            ),
+          ),
+      ),
+    ),
+    with: {
+      product: {
+        with: { variants: true, category: true },
+      },
+    },
+  }),
+);
+
 // ==========================================
 // 🚀 GERAÇÃO DO CARD PARA WHATSAPP / INSTAGRAM
 // ==========================================
@@ -29,13 +57,10 @@ export async function generateMetadata({
 }: ProductPageProps): Promise<Metadata> {
   const { productSlug } = await params;
 
-  // Busca apenas os dados necessários para o SEO (mais rápido)
-  const productVariant = await db.query.productVariantTable.findFirst({
-    where: eq(productVariantTable.slug, productSlug),
-    with: {
-      product: true,
-    },
-  });
+  const store = await getTenantStore();
+  const productVariant = store
+    ? await getVisibleVariant(productSlug, store.id)
+    : undefined;
 
   if (!productVariant) {
     return {
@@ -90,16 +115,9 @@ const ProductPage = async ({ params }: ProductPageProps) => {
     );
   }
 
-  const productVariant = await db.query.productVariantTable.findFirst({
-    where: eq(productVariantTable.slug, productSlug),
-    with: {
-      product: {
-        with: { variants: true, category: true },
-      },
-    },
-  });
+  const productVariant = await getVisibleVariant(productSlug, store.id);
 
-  if (!productVariant || productVariant.product.storeId !== store.id) {
+  if (!productVariant) {
     return notFound();
   }
 
@@ -107,6 +125,7 @@ const ProductPage = async ({ params }: ProductPageProps) => {
     where: and(
       eq(productTable.categoryId, productVariant.product.categoryId),
       eq(productTable.storeId, store.id),
+      eq(productTable.isHidden, false),
     ),
     with: { variants: true, category: true },
   });

@@ -15,6 +15,7 @@ interface CartSummaryProps {
     quantity: number;
     priceInCents: number;
     imageUrl: string;
+    isUnavailable: boolean;
   }>;
 }
 
@@ -40,9 +41,17 @@ const CartSummary = ({
               quantity={product.quantity}
               priceInCents={product.priceInCents}
               imageUrl={product.imageUrl}
+              isUnavailable={product.isUnavailable}
             />
           ))}
         </div>
+
+        {products.some((product) => product.isUnavailable) && (
+          <p role="alert" className="text-destructive text-sm">
+            Há itens indisponíveis no seu pedido. Remova-os da sacola para
+            finalizar a compra.
+          </p>
+        )}
 
         <Separator />
 
