@@ -8,10 +8,13 @@ import Image from "next/image";
 import { db } from "@/db";
 import { productTable, storeTable } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCentsToBRL } from "@/helpers/money";
 import { getTenantStore } from "@/lib/tentat";
+
+import { ToggleVisibilityButton } from "./components/toggle-visibility-button";
 
 export default async function AdminProductsPage() {
   const session = await auth.api.getSession({
@@ -71,7 +74,7 @@ export default async function AdminProductsPage() {
                 </Button>
               </div>
             ) : (
-              <div className="rounded-md border">
+              <div className="overflow-x-auto rounded-md border">
                 <table className="w-full text-left text-sm">
                   <thead className="text-muted-foreground bg-muted/50 border-b text-xs uppercase">
                     <tr>
@@ -104,6 +107,9 @@ export default async function AdminProductsPage() {
                               />
                             )}
                             {product.name}
+                            {product.isHidden && (
+                              <Badge variant="secondary">Oculto</Badge>
+                            )}
                           </td>
                           <td className="text-muted-foreground px-4 py-3">
                             {product.category?.name || "Sem categoria"}
@@ -117,11 +123,17 @@ export default async function AdminProductsPage() {
                             {formatCentsToBRL(basePrice)}
                           </td>
                           <td className="px-4 py-3 text-right">
-                            <Button variant="ghost" size="sm" asChild>
-                              <Link href={`/admin/products/${product.id}`}>
-                                Editar
-                              </Link>
-                            </Button>
+                            <div className="flex items-center justify-end gap-2">
+                              <ToggleVisibilityButton
+                                productId={product.id}
+                                isHidden={product.isHidden}
+                              />
+                              <Button variant="ghost" size="sm" asChild>
+                                <Link href={`/admin/products/${product.id}`}>
+                                  Editar
+                                </Link>
+                              </Button>
+                            </div>
                           </td>
                         </tr>
                       );
