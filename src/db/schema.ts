@@ -148,6 +148,8 @@ export const productTable = pgTable("product", {
   storeId: uuid("store_id")
     .notNull()
     .references(() => storeTable.id, { onDelete: "cascade" }),
+  // Produto oculto some da vitrine, mas continua no admin e nos pedidos
+  isHidden: boolean("is_hidden").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

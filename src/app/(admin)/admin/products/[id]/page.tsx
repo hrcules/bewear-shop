@@ -8,9 +8,11 @@ import Image from "next/image";
 import { db } from "@/db";
 import { categoryTable, productTable, storeTable } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCentsToBRL } from "@/helpers/money";
+import { ToggleVisibilityButton } from "../components/toggle-visibility-button";
 import { CreateVariantDialog } from "./components/create-variant-dialog";
 import { EditProductDialog } from "./components/edit-product-dialog";
 import { DeleteVariantButton } from "./components/delete-variant-button";
@@ -79,14 +81,22 @@ export default async function EditProductPage({
             </Link>
           </Button>
           <div>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              {product.name}
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                {product.name}
+              </h2>
+              {product.isHidden && <Badge variant="secondary">Oculto</Badge>}
+            </div>
             <p className="text-muted-foreground text-sm sm:text-base">
               Gerencie os detalhes e variações deste produto.
             </p>
           </div>
         </div>
+        <ToggleVisibilityButton
+          productId={product.id}
+          isHidden={product.isHidden}
+          variant="outline"
+        />
       </div>
 
       {/* ✅ Grid ajustado para dar mais espaço à tabela em telas médias */}

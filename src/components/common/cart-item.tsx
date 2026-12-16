@@ -1,5 +1,6 @@
 import { MinusIcon, PlusIcon, TrashIcon } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { formatCentsToBRL } from "@/helpers/money";
@@ -7,6 +8,7 @@ import { useDecreaseCartProduct } from "@/hooks/mutations/use-decrease-cart-prod
 import { useIncreaseCartProduct } from "@/hooks/mutations/use-increase-cart-product";
 import { useRemoveProductFromCart } from "@/hooks/mutations/use-remove--product-from-cart";
 
+import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 
 interface CartItemProps {
@@ -18,6 +20,7 @@ interface CartItemProps {
   productVariantPriceInCents: number;
   productVariantSize: string;
   quantity: number;
+  isUnavailable: boolean;
 }
 
 const CartItem = ({
@@ -29,7 +32,9 @@ const CartItem = ({
   productVariantPriceInCents,
   productVariantSize,
   quantity,
+  isUnavailable,
 }: CartItemProps) => {
+  const router = useRouter();
   const removeProductFromCartMutation = useRemoveProductFromCart(id);
   const decreaseCartProductQuantityMutation = useDecreaseCartProduct(id);
   const increaseCartProductQuantityMutation =
@@ -39,6 +44,8 @@ const CartItem = ({
     removeProductFromCartMutation.mutate(undefined, {
       onSuccess: () => {
         toast.success("Produto removido do carrinho");
+        // Libera o checkout aberto, cujo resumo é renderizado no servidor
+        if (isUnavailable) router.refresh();
       },
       onError: () => {
         toast.error("Erro ao remover produto do carrinho");
@@ -59,6 +66,11 @@ const CartItem = ({
       onSuccess: () => {
         toast.success("Quantidade do produto aumentada.");
       },
+      onError: () => {
+        toast.error(
+          "Não foi possível aumentar a quantidade. O produto pode estar indisponível ou sem estoque.",
+        );
+      },
     });
   };
 
@@ -77,11 +89,13 @@ const CartItem = ({
           <p className="text-muted-foreground text-xs font-medium">
             {productVariantName} | {productVariantSize}
           </p>
+          {isUnavailable && <Badge variant="destructive">Indisponível</Badge>}
           <div className="flex w-[100px] items-center justify-between rounded-lg border p-1">
             <Button
               className="h-4 w-4"
               variant="ghost"
               onClick={handleDecreaseQuantityClick}
+              disabled={isUnavailable}
             >
               <MinusIcon />
             </Button>
@@ -90,6 +104,7 @@ const CartItem = ({
               className="h-4 w-4"
               variant="ghost"
               onClick={handleIncreaseQuantityClick}
+              disabled={isUnavailable}
             >
               <PlusIcon />
             </Button>
@@ -100,7 +115,13 @@ const CartItem = ({
         <Button variant="outline" size="icon" onClick={handleDeleteClick}>
           <TrashIcon />
         </Button>
-        <p className="text-sm font-bold">
+        <p
+          className={
+            isUnavailable
+              ? "text-muted-foreground text-sm font-bold line-through"
+              : "text-sm font-bold"
+          }
+        >
           {formatCentsToBRL(productVariantPriceInCents)}
         </p>
       </div>

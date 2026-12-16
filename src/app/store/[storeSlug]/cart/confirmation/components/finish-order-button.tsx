@@ -17,6 +17,7 @@ interface FinishOrderButtonProps {
   addressId?: string;
   enableOnlinePayments?: boolean;
   checkoutProvider?: string;
+  hasUnavailableItems?: boolean;
 }
 
 const FinishOrderButton = ({
@@ -25,6 +26,7 @@ const FinishOrderButton = ({
   addressId,
   enableOnlinePayments = true,
   checkoutProvider = "legacy",
+  hasUnavailableItems = false,
 }: FinishOrderButtonProps) => {
   const router = useRouter();
   const finishOrderMutation = useFinishOrder();
@@ -94,7 +96,7 @@ const FinishOrderButton = ({
         className="w-full rounded-full"
         size="lg"
         onClick={handleFinishOrder}
-        disabled={isPending || paymentNotReady}
+        disabled={isPending || paymentNotReady || hasUnavailableItems}
       >
         {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         {isPending

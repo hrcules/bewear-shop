@@ -61,6 +61,12 @@ export const createDirectOrder = authenticatedAction<
     );
   }
 
+  if (variant.product.isHidden) {
+    throw new Error(
+      `O produto "${variant.product.name}" não está mais disponível.`,
+    );
+  }
+
   /**
    * Esta verificação serve apenas para fornecer uma resposta
    * antecipada ao usuário.

@@ -26,6 +26,10 @@ export const addProductToCart = authenticatedAction<
     throw new Error("Variante do produto não encontrada nesta loja.");
   }
 
+  if (productVariant.product.isHidden) {
+    throw new Error("Este produto não está mais disponível.");
+  }
+
   if (productVariant.stock < data.quantity) {
     throw new Error(
       `Estoque insuficiente. Temos apenas ${productVariant.stock} unidades disponíveis.`,

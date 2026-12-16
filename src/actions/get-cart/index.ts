@@ -60,11 +60,14 @@ export const getCart = async () => {
     };
   }
 
-  // Retornamos o carrinho com o cálculo do total
+  // Retornamos o carrinho com o cálculo do total (sem itens indisponíveis)
   return {
     ...cart,
     totalPriceInCents: cart.items.reduce(
-      (acc, item) => acc + item.productVariant.priceInCents * item.quantity,
+      (acc, item) =>
+        item.productVariant.product.isHidden
+          ? acc
+          : acc + item.productVariant.priceInCents * item.quantity,
       0,
     ),
   };

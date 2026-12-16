@@ -2,6 +2,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatCentsToBRL } from "@/helpers/money";
 
+import CartSummaryItem from "./cart-summary-item";
+
 interface CartSummaryProps {
   subtotalInCents: number;
   freteInCents: number;
@@ -13,6 +15,7 @@ interface CartSummaryProps {
     quantity: number;
     priceInCents: number;
     imageUrl: string;
+    isUnavailable: boolean;
   }>;
 }
 
@@ -28,7 +31,30 @@ const CartSummary = ({
         <CardTitle>Resumo do pedido</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Linhas de valores simples e limpas */}
+        <div className="space-y-4">
+          {products.map((product) => (
+            <CartSummaryItem
+              key={product.id}
+              id={product.id}
+              name={product.name}
+              variantName={product.variantName}
+              quantity={product.quantity}
+              priceInCents={product.priceInCents}
+              imageUrl={product.imageUrl}
+              isUnavailable={product.isUnavailable}
+            />
+          ))}
+        </div>
+
+        {products.some((product) => product.isUnavailable) && (
+          <p role="alert" className="text-destructive text-sm">
+            Há itens indisponíveis no seu pedido. Remova-os da sacola para
+            finalizar a compra.
+          </p>
+        )}
+
+        <Separator />
+
         <div className="space-y-2 text-sm">
           <div className="text-muted-foreground flex justify-between">
             <p>Subtotal</p>
@@ -48,8 +74,6 @@ const CartSummary = ({
           <p className="text-sm font-medium">Total</p>
           <p className="text-lg font-bold">{formatCentsToBRL(totalInCents)}</p>
         </div>
-
-        {/* ... (resto dos itens) */}
       </CardContent>
     </Card>
   );
