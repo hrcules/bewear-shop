@@ -330,7 +330,7 @@ export default async function AdminOrdersPage({
       <Tabs defaultValue="valid" className="w-full">
         <TabsList
           variant="line"
-          className="h-auto w-full flex-wrap justify-start gap-x-2 gap-y-1 md:w-fit"
+          className="w-full flex-wrap justify-start gap-x-2 gap-y-2 group-data-[orientation=horizontal]/tabs:h-auto md:w-fit"
         >
           <TabsTrigger value="valid" className="h-9 flex-none px-4">
             Confirmados ({validOrders.length})
