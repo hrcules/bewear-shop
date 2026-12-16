@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    // As imagens vêm direto do R2/CloudFront: a otimização da Vercel tem cota
+    // mensal e, ao estourar, responde 402 e as imagens somem da loja.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
